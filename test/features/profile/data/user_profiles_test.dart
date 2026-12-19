@@ -1,7 +1,8 @@
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wsb_todo_app/user_profiles.dart';
+
+import 'package:wsb_todo_app/features/profile/data/user_profiles.dart';
 
 void main() {
   test(

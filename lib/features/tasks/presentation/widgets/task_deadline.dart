@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import 'todo_tasks.dart';
+import 'package:wsb_todo_app/features/tasks/domain/models/task_status.dart';
 
 class TaskDeadline extends StatefulWidget {
   const TaskDeadline({super.key, required this.dueDate, required this.status});

@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 
-import 'task_address.dart';
-import 'task_deadline.dart';
-import 'task_form_sheet.dart';
-import 'task_location_screen.dart';
-import 'todo_tasks.dart';
+import 'package:wsb_todo_app/features/location/domain/task_address.dart';
+import 'package:wsb_todo_app/features/location/presentation/screens/task_location_screen.dart';
+import 'package:wsb_todo_app/features/tasks/domain/models/task_draft.dart';
+import 'package:wsb_todo_app/features/tasks/domain/models/task_status.dart';
+import 'package:wsb_todo_app/features/tasks/domain/models/todo_task.dart';
+import 'package:wsb_todo_app/features/tasks/presentation/screens/task_form_sheet.dart';
+import 'package:wsb_todo_app/features/tasks/presentation/widgets/task_deadline.dart';
+import 'package:wsb_todo_app/features/tasks/presentation/widgets/task_status_selector.dart';
 
 class TaskDetailsScreen extends StatefulWidget {
   const TaskDetailsScreen({
@@ -182,22 +185,10 @@ class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
             const SizedBox(height: 28),
             Text('Status', style: theme.textTheme.titleMedium),
             const SizedBox(height: 8),
-            Card(
-              margin: EdgeInsets.zero,
-              child: RadioGroup<TaskStatus>(
-                groupValue: _status,
-                onChanged: _changeStatus,
-                child: Column(
-                  children: [
-                    for (final status in TaskStatus.values)
-                      RadioListTile<TaskStatus>(
-                        value: status,
-                        title: Text(status.label),
-                        enabled: !_busy,
-                      ),
-                  ],
-                ),
-              ),
+            TaskStatusSelector(
+              status: _status,
+              enabled: !_busy,
+              onChanged: _changeStatus,
             ),
             if (_saving || _deleting)
               Padding(

@@ -3,8 +3,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:latlong2/latlong.dart';
 
-const taskAddressLimit = 400;
-const taskAddressUnavailable = 'Adres niedostępny';
+import 'package:wsb_todo_app/features/location/domain/task_address.dart';
 
 Future<String?> lookupTaskAddress(LatLng point) async {
   const endpoint = String.fromEnvironment(

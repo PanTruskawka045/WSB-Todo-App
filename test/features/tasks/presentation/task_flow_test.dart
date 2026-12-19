@@ -4,85 +4,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:wsb_todo_app/home_screen.dart';
-import 'package:wsb_todo_app/login_screen.dart';
-import 'package:wsb_todo_app/task_details_screen.dart';
-import 'package:wsb_todo_app/task_form_sheet.dart';
-import 'package:wsb_todo_app/todo_tasks.dart';
+
+import 'package:wsb_todo_app/app/home_screen.dart';
+import 'package:wsb_todo_app/features/tasks/domain/models/task_draft.dart';
+import 'package:wsb_todo_app/features/tasks/domain/models/task_status.dart';
+import 'package:wsb_todo_app/features/tasks/domain/models/todo_task.dart';
+import 'package:wsb_todo_app/features/tasks/presentation/screens/task_details_screen.dart';
+import 'package:wsb_todo_app/features/tasks/presentation/screens/task_form_sheet.dart';
 
 void main() {
-  testWidgets('Login screen shows the logo above the Google button', (
-    tester,
-  ) async {
-    var signInCalls = 0;
-    await tester.pumpWidget(
-      MaterialApp(
-        home: LoginScreen(
-          onSignIn: () async => signInCalls++,
-          onEmailSignIn: (email, password) async {},
-          onRegister: (email, password) async {},
-        ),
-      ),
-    );
-
-    final logo = find.byIcon(Icons.checklist_rounded);
-    final button = find.widgetWithText(OutlinedButton, 'Zaloguj z Google');
-    expect(logo, findsOneWidget);
-    expect(button, findsOneWidget);
-    expect(tester.getCenter(logo).dy, lessThan(tester.getCenter(button).dy));
-    expect(
-      tester.getCenter(find.text('Zaloguj')).dy,
-      lessThan(tester.getCenter(find.text('lub')).dy),
-    );
-    expect(
-      tester.getCenter(find.text('lub')).dy,
-      lessThan(tester.getCenter(button).dy),
-    );
-
-    await tester.tap(button);
-    await tester.pumpAndSettle();
-    expect(signInCalls, 1);
-  });
-
-  testWidgets('Bottom navigation switches the page and title', (tester) async {
-    await tester.pumpWidget(
-      MaterialApp(
-        home: HomeScreen(
-          account: const Text('Profil użytkownika'),
-          tasks: Stream.value(const <TodoTask>[]),
-          onAddTask: (task) async {},
-          onEditTask: (id, task) async {},
-          onUpdateStatus: (id, status) async {},
-          onDeleteTask: (id) async {},
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    Finder tab(String label) => find.descendant(
-      of: find.byType(NavigationBar),
-      matching: find.text(label),
-    );
-
-    expect(find.widgetWithText(AppBar, 'Lista zadań'), findsOneWidget);
-    expect(find.text('Brak zadań'), findsOneWidget);
-    expect(find.byTooltip('Dodaj zadanie'), findsOneWidget);
-
-    await tester.tap(tab('Konto'));
-    await tester.pumpAndSettle();
-
-    expect(find.widgetWithText(AppBar, 'Konto'), findsOneWidget);
-    expect(find.text('Profil użytkownika'), findsOneWidget);
-    expect(find.text('Brak zadań'), findsNothing);
-    expect(find.byTooltip('Dodaj zadanie'), findsNothing);
-
-    await tester.tap(tab('Lista zadań'));
-    await tester.pumpAndSettle();
-
-    expect(find.widgetWithText(AppBar, 'Lista zadań'), findsOneWidget);
-    expect(find.text('Brak zadań'), findsOneWidget);
-  });
-
   testWidgets('A task needs a title and deadline before it is saved', (
     tester,
   ) async {

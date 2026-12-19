@@ -38,6 +38,13 @@ dependencies:
   cupertino_icons: ^1.0.8
   firebase_core: ^5.1.0
   firebase_auth: ^7.0.1
+  # Published 0.5.1 requests FirebaseAppCheck ~> 12.19.3, but CocoaPods ships
+  # App Check 12.19.0. This upstream revision uses Firebase/AppCheck instead.
+  firebase_app_check:
+    git:
+      url: https://github.com/firebase/flutterfire.git
+      ref: 8ce0ffa420b0d48b7ab3f7ad9c6cf9f552b691fd
+      path: packages/firebase_app_check/firebase_app_check
   google_sign_in: ^7.2.0
   cloud_firestore: ^7.1.0
   flutter_map: ^8.3.2

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'email_auth_screen.dart';
+import 'package:wsb_todo_app/features/auth/presentation/screens/email_auth_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({

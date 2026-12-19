@@ -2,6 +2,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'package:wsb_todo_app/features/auth/presentation/email_auth_error.dart';
+
 class EmailAuthScreen extends StatefulWidget {
   const EmailAuthScreen({
     super.key,
@@ -47,7 +49,14 @@ class _EmailAuthScreenState extends State<EmailAuthScreen> {
         Navigator.of(context).pop();
       }
     } on FirebaseAuthException catch (error) {
-      if (mounted) setState(() => _error = _authError(error.code));
+      if (mounted) {
+        setState(
+          () => _error = emailAuthErrorMessage(
+            error.code,
+            registering: widget.registering,
+          ),
+        );
+      }
     } catch (_) {
       if (mounted) {
         setState(() => _error = 'Nie udało się połączyć. Spróbuj ponownie.');
@@ -56,24 +65,6 @@ class _EmailAuthScreenState extends State<EmailAuthScreen> {
       if (mounted) setState(() => _submitting = false);
     }
   }
-
-  String _authError(String code) => switch (code) {
-    'invalid-email' => 'Wpisz poprawny adres email.',
-    'email-already-in-use' => 'Konto z tym adresem email już istnieje.',
-    'weak-password' => 'Hasło jest zbyt słabe. Użyj silniejszego hasła.',
-    'invalid-credential' ||
-    'wrong-password' ||
-    'user-not-found' => 'Nieprawidłowy email lub hasło.',
-    'user-disabled' => 'To konto zostało wyłączone.',
-    'too-many-requests' => 'Zbyt wiele prób. Spróbuj ponownie później.',
-    'network-request-failed' =>
-      'Sprawdź połączenie z internetem i spróbuj ponownie.',
-    'operation-not-allowed' => 'Logowanie emailem jest obecnie niedostępne.',
-    _ =>
-      widget.registering
-          ? 'Nie udało się utworzyć konta. Spróbuj ponownie.'
-          : 'Nie udało się zalogować. Spróbuj ponownie.',
-  };
 
   @override
   Widget build(BuildContext context) {

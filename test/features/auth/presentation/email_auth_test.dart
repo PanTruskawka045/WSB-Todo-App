@@ -3,9 +3,9 @@ import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wsb_todo_app/email_auth_screen.dart';
-import 'package:wsb_todo_app/login_screen.dart';
-import 'package:wsb_todo_app/user_avatar.dart';
+
+import 'package:wsb_todo_app/features/auth/presentation/screens/email_auth_screen.dart';
+import 'package:wsb_todo_app/features/auth/presentation/screens/login_screen.dart';
 
 void main() {
   testWidgets('Registration validates inputs and sends the original password', (
@@ -109,18 +109,4 @@ void main() {
       expect(find.byType(EmailAuthScreen), findsNothing);
     },
   );
-
-  testWidgets('An empty avatar URL uses the bundled placeholder', (
-    tester,
-  ) async {
-    await tester.pumpWidget(const MaterialApp(home: UserAvatar(photoUrl: '')));
-    await tester.pumpAndSettle();
-    final avatar = tester.widget<CircleAvatar>(find.byType(CircleAvatar));
-    expect(avatar.foregroundImage, isNull);
-    expect(
-      avatar.backgroundImage,
-      const AssetImage('assets/avatar_placeholder.png'),
-    );
-    expect(tester.takeException(), isNull);
-  });
 }

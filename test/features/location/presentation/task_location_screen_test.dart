@@ -7,7 +7,9 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:wsb_todo_app/task_location_screen.dart';
+
+import 'package:wsb_todo_app/features/location/domain/task_location_selection.dart';
+import 'package:wsb_todo_app/features/location/presentation/screens/task_location_screen.dart';
 
 void main() {
   const deviceLocation = LatLng(50.29, 18.67);

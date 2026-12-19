@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:latlong2/latlong.dart';
 
-import 'task_address.dart';
-import 'task_location_screen.dart';
-import 'todo_tasks.dart';
+import 'package:wsb_todo_app/features/location/domain/task_address.dart';
+import 'package:wsb_todo_app/features/location/domain/task_location_selection.dart';
+import 'package:wsb_todo_app/features/location/presentation/screens/task_location_screen.dart';
+import 'package:wsb_todo_app/features/tasks/domain/models/task_draft.dart';
+import 'package:wsb_todo_app/features/tasks/presentation/widgets/task_due_date_field.dart';
 
 class TaskFormSheet extends StatefulWidget {
   const TaskFormSheet({super.key, required this.onSave, this.initialTask});
@@ -32,22 +34,6 @@ class _TaskFormSheetState extends State<TaskFormSheet> {
     _title.dispose();
     _description.dispose();
     super.dispose();
-  }
-
-  Future<void> _pickDate(FormFieldState<DateTime> field) async {
-    FocusScope.of(context).unfocus();
-    final today = DateUtils.dateOnly(DateTime.now());
-    final initialDate = field.value ?? today;
-    final firstDate = DateTime(today.year - 100);
-    final lastDate = DateTime(today.year + 100, 12, 31);
-    final date = await showDatePicker(
-      context: context,
-      locale: const Locale('pl'),
-      initialDate: initialDate,
-      firstDate: initialDate.isBefore(firstDate) ? initialDate : firstDate,
-      lastDate: initialDate.isAfter(lastDate) ? initialDate : lastDate,
-    );
-    if (date != null && field.mounted) field.didChange(date);
   }
 
   Future<void> _pickLocation() async {
@@ -162,33 +148,10 @@ class _TaskFormSheetState extends State<TaskFormSheet> {
                 ),
               ),
               const SizedBox(height: 12),
-              FormField<DateTime>(
+              TaskDueDateField(
                 initialValue: widget.initialTask?.dueDate,
-                validator: (value) => value == null ? 'Wybierz termin.' : null,
+                enabled: !_saving,
                 onSaved: (value) => _dueDate = value,
-                builder: (field) {
-                  final date = field.value;
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      OutlinedButton.icon(
-                        onPressed: _saving ? null : () => _pickDate(field),
-                        icon: const Icon(Icons.calendar_today_outlined),
-                        label: Text(
-                          date == null
-                              ? 'Wybierz termin'
-                              : MaterialLocalizations.of(context)
-                                    .formatCompactDate(date),
-                        ),
-                      ),
-                      if (field.errorText case final error?)
-                        Text(
-                          error,
-                          style: TextStyle(color: theme.colorScheme.error),
-                        ),
-                    ],
-                  );
-                },
               ),
               const SizedBox(height: 8),
               Wrap(

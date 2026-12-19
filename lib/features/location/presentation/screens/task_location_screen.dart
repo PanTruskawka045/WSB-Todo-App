@@ -6,11 +6,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:url_launcher/url_launcher.dart';
 
-import 'task_address.dart';
-
-typedef TaskLocationSelection = ({LatLng point, String? address});
+import 'package:wsb_todo_app/features/location/data/task_address.dart';
+import 'package:wsb_todo_app/features/location/presentation/widgets/task_location_footer.dart';
+import 'package:wsb_todo_app/features/location/presentation/widgets/task_map.dart';
 
 class TaskLocationScreen extends StatefulWidget {
   const TaskLocationScreen.pick({
@@ -40,10 +39,6 @@ class TaskLocationScreen extends StatefulWidget {
 }
 
 class _TaskLocationScreenState extends State<TaskLocationScreen> {
-  static const _fallbackCenter = LatLng(52.1, 19.4);
-  static const _pointZoom = 16.0;
-  static final _mapCopyright = Uri.https('www.openstreetmap.org', '/copyright');
-
   late final _map = MapController();
   apple.AppleMapController? _appleMap;
   late final _tiles = TileLayer(
@@ -147,93 +142,18 @@ class _TaskLocationScreenState extends State<TaskLocationScreen> {
   void _moveTo(LatLng point) {
     if (_usesAppleMap) {
       _appleMap?.moveCamera(
-        apple.CameraUpdate.newLatLngZoom(_appleCoordinate(point), _pointZoom),
+        apple.CameraUpdate.newLatLngZoom(
+          _appleCoordinate(point),
+          TaskMap.pointZoom,
+        ),
       );
     } else {
-      _map.move(point, _pointZoom);
+      _map.move(point, TaskMap.pointZoom);
     }
-  }
-
-  Widget _buildMap(ColorScheme colors) {
-    final center = _userPosition ?? widget.location;
-    final initialCenter = center ?? _fallbackCenter;
-    final zoom = center == null ? 6.0 : _pointZoom;
-    final selected = _selected;
-
-    if (_usesAppleMap) {
-      return apple.AppleMap(
-        initialCameraPosition: apple.CameraPosition(
-          target: _appleCoordinate(initialCenter),
-          zoom: zoom,
-        ),
-        onMapCreated: (controller) => _appleMap = controller,
-        myLocationEnabled: _userPosition != null,
-        onTap: widget.picking
-            ? (point) =>
-                  _selectLocation(LatLng(point.latitude, point.longitude))
-            : null,
-        annotations: {
-          if (selected != null)
-            apple.Annotation(
-              annotationId: apple.AnnotationId('task-location'),
-              position: _appleCoordinate(selected),
-            ),
-        },
-      );
-    }
-
-    return FlutterMap(
-      mapController: _map,
-      options: MapOptions(
-        initialCenter: initialCenter,
-        initialZoom: zoom,
-        minZoom: 2,
-        maxZoom: 19,
-        backgroundColor: colors.surfaceContainer,
-        interactionOptions: const InteractionOptions(
-          flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
-        ),
-        onTap: widget.picking ? (_, point) => _selectLocation(point) : null,
-      ),
-      children: [
-        _tiles,
-        MarkerLayer(
-          markers: [
-            if (_userPosition case final position?)
-              Marker(
-                point: position,
-                child: const Icon(
-                  Icons.my_location,
-                  color: Colors.blue,
-                  semanticLabel: 'Twoja pozycja',
-                ),
-              ),
-            if (selected != null)
-              Marker(
-                point: selected,
-                width: 40,
-                height: 40,
-                alignment: Alignment.topCenter,
-                child: Icon(
-                  Icons.location_pin,
-                  size: 40,
-                  color: colors.primary,
-                  semanticLabel: 'Lokalizacja zadania',
-                ),
-              ),
-          ],
-        ),
-        SimpleAttributionWidget(
-          source: const Text('OpenStreetMap contributors'),
-          onTap: () => launchUrl(_mapCopyright),
-        ),
-      ],
-    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
     final selected = _selected;
 
     return Scaffold(
@@ -262,7 +182,20 @@ class _TaskLocationScreenState extends State<TaskLocationScreen> {
                 Expanded(
                   child: Stack(
                     children: [
-                      Positioned.fill(child: _buildMap(colors)),
+                      Positioned.fill(
+                        child: TaskMap(
+                          usesAppleMap: _usesAppleMap,
+                          picking: widget.picking,
+                          location: widget.location,
+                          userPosition: _userPosition,
+                          selectedPoint: _selected,
+                          mapController: _map,
+                          tiles: _tiles,
+                          onAppleMapCreated: (controller) =>
+                              _appleMap = controller,
+                          onSelect: _selectLocation,
+                        ),
+                      ),
                       if (widget.picking)
                         Positioned(
                           top: 12,
@@ -295,43 +228,12 @@ class _TaskLocationScreenState extends State<TaskLocationScreen> {
                 ),
               ],
             ),
-      bottomNavigationBar: SafeArea(
-        top: false,
-        minimum: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (selected != null)
-              Semantics(
-                liveRegion: true,
-                child: Text(
-                  _lookingUpAddress
-                      ? 'Ustalam adres…'
-                      : _address ?? taskAddressUnavailable,
-                  textAlign: TextAlign.center,
-                ),
-              ),
-            if (_address != null)
-              TextButton(
-                onPressed: () => launchUrl(_mapCopyright),
-                child: const Text('Dane adresowe © OpenStreetMap'),
-              ),
-            if (widget.picking)
-              FilledButton(
-                onPressed:
-                    selected == null ||
-                        !_initialLocationResolved ||
-                        _lookingUpAddress
-                    ? null
-                    : () => Navigator.of(context).pop<TaskLocationSelection>((
-                        point: selected,
-                        address: _address,
-                      )),
-                child: const Text('Użyj tej lokalizacji'),
-              ),
-          ],
-        ),
+      bottomNavigationBar: TaskLocationFooter(
+        selected: selected,
+        address: _address,
+        lookingUpAddress: _lookingUpAddress,
+        picking: widget.picking,
+        initialLocationResolved: _initialLocationResolved,
       ),
     );
   }
