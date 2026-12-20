@@ -43,6 +43,8 @@ class TaskCard extends StatelessWidget {
                 children: [
                   TaskDeadline(dueDate: task.dueDate, status: task.status),
                   Text(task.status.label, style: theme.textTheme.labelLarge),
+                  if (task.hasPendingWrites)
+                    const Text('Oczekuje na synchronizację'),
                 ],
               ),
             ],

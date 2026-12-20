@@ -13,6 +13,45 @@ import 'package:wsb_todo_app/features/tasks/presentation/screens/task_details_sc
 import 'package:wsb_todo_app/features/tasks/presentation/screens/task_form_sheet.dart';
 
 void main() {
+  testWidgets(
+    'A pending task stays visible until its synchronization completes',
+    (tester) async {
+      final tasks = StreamController<List<TodoTask>>();
+      addTearDown(tasks.close);
+      TodoTask task({required bool pending}) => TodoTask(
+        id: 'offline-task',
+        title: 'Zadanie dodane offline',
+        description: '',
+        dueDate: DateTime.utc(2026, 12, 20),
+        hasPendingWrites: pending,
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: HomeScreen(
+            account: const SizedBox.shrink(),
+            tasks: tasks.stream,
+            onAddTask: (task) async {},
+            onEditTask: (id, task) async {},
+            onUpdateStatus: (id, status) async {},
+            onDeleteTask: (id) async {},
+          ),
+        ),
+      );
+
+      tasks.add([task(pending: true)]);
+      await tester.pumpAndSettle();
+      expect(find.text('Zadanie dodane offline'), findsOneWidget);
+      expect(find.text('Oczekuje na synchronizację'), findsOneWidget);
+
+      // Only metadata changes when the server acknowledges the same document.
+      tasks.add([task(pending: false)]);
+      await tester.pumpAndSettle();
+      expect(find.text('Zadanie dodane offline'), findsOneWidget);
+      expect(find.text('Oczekuje na synchronizację'), findsNothing);
+    },
+  );
+
   testWidgets('A task needs a title and deadline before it is saved', (
     tester,
   ) async {

@@ -22,6 +22,7 @@ abstract final class TaskMapper {
           : LatLng(location.latitude, location.longitude),
       locationAddress: data['locationAddress'] as String?,
       status: TaskStatus.fromStorage(data['status']),
+      hasPendingWrites: document.metadata.hasPendingWrites,
     );
   }
 

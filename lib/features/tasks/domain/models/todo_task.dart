@@ -10,8 +10,10 @@ class TodoTask extends TaskDraft {
     super.location,
     super.locationAddress,
     this.status = TaskStatus.notStarted,
+    this.hasPendingWrites = false,
   });
 
   final String id;
   final TaskStatus status;
+  final bool hasPendingWrites;
 }

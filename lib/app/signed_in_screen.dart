@@ -24,8 +24,24 @@ class SignedInScreen extends StatefulWidget {
 }
 
 class _SignedInScreenState extends State<SignedInScreen> {
-  late final _taskRepository = TaskRepository(widget.user.uid);
+  late final _taskRepository = TaskRepository(
+    widget.user.uid,
+    onSyncError: _showSyncError,
+  );
   late final _tasks = _taskRepository.watch();
+
+  void _showSyncError(Object error, StackTrace stackTrace) {
+    debugPrint('Task synchronization failed: $error');
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text(
+          'Nie udało się zsynchronizować zmian. '
+          'Sprawdź listę zadań i spróbuj ponownie.',
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
